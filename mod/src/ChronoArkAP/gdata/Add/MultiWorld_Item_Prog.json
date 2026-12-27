@@ -1,0 +1,32 @@
+{
+ "MultiWorld_Item_Prog": {
+  "_gdeType_name": "String",
+  "name": "Multi-World Item",
+  "_gdeType_image": "Sprite",
+  "image": "Image/ItemIcon/NewIcons/Hub",
+  "_gdeType_active_field": "Bool",
+  "active_field": false,
+  "_gdeType_active_battle": "Bool",
+  "active_battle": false,
+  "_gdeType_Description": "String",
+  "Description": "A sealed item from another world. This one carries progression.",
+  "Target": "ally",
+  "_gdeType_Target": "s_targettype",
+  "BattleUse": "S_Herb",
+  "_gdeType_BattleUse": "Skill",
+  "_gdeType_FieldUse": "String",
+  "FieldUse": "",
+  "_gdeType_Stack": "Int",
+  "Stack": 1,
+  "_gdeType_Lock": "Bool",
+  "Lock": false,
+  "itemClass": "Common",
+  "_gdeType_itemClass": "ItemClass",
+  "_gdeType_Price": "Int",
+  "Price": 0,
+  "_gdeSchema": "Item_Consume",
+  "Off": 0,
+  "_gdeType_Off": "Bool",
+  "_gdeIsList_Off": 0
+ }
+}

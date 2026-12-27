@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# .NET
+bin/
+obj/
+mod/libs/*.dll
+*.user
+
+# Extracted game data (regenerate with tools/extract_gdata.py)
+apworld/worlds/chrono_ark/data/*.json
+
+# IDE
+.vs/
+.idea/
+*.suo
