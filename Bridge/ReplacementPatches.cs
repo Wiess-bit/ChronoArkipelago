@@ -254,10 +254,15 @@ namespace ChronoArkAP.Bridge
             }
         }
 
-        private static bool ChokeAddNewItemBase(ItemBase Item, ref bool __result)
+        // shop events (RE_Souvenirshop etc.) call AddNewItem on their own shelf InventoryManager;
+        // only the party inventory grant is an itemsanity choke point
+        private static bool IsPartyChokeTarget(InventoryManager instance) =>
+            PartyInventory.InvenM != null && ReferenceEquals(instance, PartyInventory.InvenM);
+
+        private static bool ChokeAddNewItemBase(InventoryManager __instance, ItemBase Item, ref bool __result)
         {
             _addNewItemDepth++;
-            if (_addNewItemDepth == 1 && !ChokePolicy(Item?.itemkey, Item, "(ItemBase)"))
+            if (_addNewItemDepth == 1 && IsPartyChokeTarget(__instance) && !ChokePolicy(Item?.itemkey, Item, "(ItemBase)"))
             {
                 __result = true;
                 return false;
@@ -265,10 +270,10 @@ namespace ChronoArkAP.Bridge
             return true;
         }
 
-        private static bool ChokeAddNewItemInt(int ItemNum, ItemBase Item, ref bool __result)
+        private static bool ChokeAddNewItemInt(InventoryManager __instance, int ItemNum, ItemBase Item, ref bool __result)
         {
             _addNewItemDepth++;
-            if (_addNewItemDepth == 1 && !ChokePolicy(Item?.itemkey, Item, "(int,ItemBase)"))
+            if (_addNewItemDepth == 1 && IsPartyChokeTarget(__instance) && !ChokePolicy(Item?.itemkey, Item, "(int,ItemBase)"))
             {
                 __result = true;
                 return false;

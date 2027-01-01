@@ -40,6 +40,13 @@ TRAP_DISABLED_BY_DEFAULT: Tuple[str, ...] = tuple(spec[0] for spec in TRAP_SPECS
 
 TRAP_IDS: Dict[str, int] = {spec[0]: spec[1] for spec in TRAP_SPECS}
 
+# Oops! All Lucy replaces the whole party, so it rolls rarer than the others
+_TRAP_WEIGHTS: Dict[str, int] = {"Oops! All Lucy Trap": 1}
+_DEFAULT_TRAP_WEIGHT = 4
+
+def trap_weight_of(name: str) -> int:
+    return _TRAP_WEIGHTS.get(name, _DEFAULT_TRAP_WEIGHT)
+
 _filler_classifications: Dict[str, ItemClassification] = {
     _items.TIME_MONEY_SMALL: ItemClassification.filler,
     _items.TIME_MONEY_LARGE: ItemClassification.filler,
@@ -151,12 +158,7 @@ def apply_traps_to_pool(filler_pool: Sequence[str], options, rng: Random,
     slots = max(0, min(slots, len(pool)))
     if slots <= 0:
         return pool
-    chosen: List[str] = []
-    index = 0
-    while len(chosen) < slots:
-        chosen.append(names[index % len(names)])
-        index += 1
-    rng.shuffle(chosen)
+    chosen: List[str] = rng.choices(names, weights=[trap_weight_of(n) for n in names], k=slots)
     positions = [i for i, name in enumerate(pool) if name not in protect]
     rng.shuffle(positions)
     for slot, name in zip(positions[:slots], chosen):

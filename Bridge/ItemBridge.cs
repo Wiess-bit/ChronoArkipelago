@@ -22,9 +22,14 @@ namespace ChronoArkAP.Bridge
         private const string ShadeSliverKeyName = "Shade Sliver";
         private const string ShadeSliverVictoryName = "Shade Slivers Collected";
 
+        private static volatile bool _goalAchieved;
+        private static volatile bool _goalSentThisSession;
+
         public static void Bind(APConnection connection)
         {
             _connection = connection;
+            _goalAchieved = false;
+            _goalSentThisSession = false;
             connection.OnItems += HandleReceivedItems;
         }
 
@@ -32,7 +37,7 @@ namespace ChronoArkAP.Bridge
 
         public static void EnqueueLocationCheck(string locationName) => EnqueueByName(locationName, "location");
 
-        private static void EnqueueByName(string locationName, string kind)
+        private static void EnqueueByName(string locationName, string kind, bool forceResend = false)
         {
             if (!APTables.TryGetLocationId(locationName, out int id))
             {
@@ -40,10 +45,34 @@ namespace ChronoArkAP.Bridge
                 return;
             }
 
+            bool victory = string.Equals(kind, "victory", StringComparison.Ordinal);
+            if (victory) MarkGoalAchieved();
+
             if (RecordCheck(id))
                 Plugin.Log($"check enqueued: {locationName} (id {id}, kind {kind})");
+            else if (victory && forceResend)
+            {
+                // victory ids persist in the saved seen-checks across reconnects, but the server may
+                // never have received them (offline kill, seed reset); resend and let the server dedupe
+                lock (_lock) _pendingChecks.Enqueue(id);
+                Plugin.Log($"victory check resent from saved checks: {locationName} (id {id})");
+            }
             else
                 Plugin.Log($"check deduped (already seen this identity): {locationName} (id {id})");
+        }
+
+        private static void MarkGoalAchieved()
+        {
+            _goalAchieved = true;
+            _goalSentThisSession = false;
+        }
+
+        private static void FlushGoalStatus()
+        {
+            var conn = _connection;
+            if (conn == null || !_goalAchieved || _goalSentThisSession || !conn.IsConnected) return;
+            _goalSentThisSession = true;
+            conn.SendGoalAchieved();
         }
 
         public static void EnqueueFriendshipCheck(int locationId)
@@ -155,6 +184,8 @@ namespace ChronoArkAP.Bridge
                 _deferredSaveItems.Clear();
                 _suppressOwnSlotEcho.Clear();
                 _startingInvestigatorFallbacks.Clear();
+                _goalAchieved = false;
+                _goalSentThisSession = false;
             }
         }
 
@@ -191,6 +222,8 @@ namespace ChronoArkAP.Bridge
 
             if (checks != null)
                 _connection?.SendLocationChecks(checks);
+
+            FlushGoalStatus();
 
             if (items != null)
             {
@@ -362,12 +395,23 @@ namespace ChronoArkAP.Bridge
             return null;
         }
 
-        internal static void EvaluateShadeSliverVictory()
+        internal static void EvaluateShadeSliverVictory(bool forceResend = false)
         {
             int required = SaveStore.ShadeSliverRequired;
             if (required <= 0 || SaveStore.ShadeSliverCount < required) return;
             Plugin.Log($"shade sliver goal reached ({SaveStore.ShadeSliverCount} / {required}); requesting victory check");
-            EnqueueByName(ShadeSliverVictoryName, "victory");
+            EnqueueByName(ShadeSliverVictoryName, "victory", forceResend);
+        }
+
+        // runs on connect once slot_data and the save are loaded; re-checks the active goal against
+        // restored SaveStore counters so offline kills / sliver completions resend on reconnect
+        internal static void ReevaluateGoalOnConnect()
+        {
+            string goal = WorldFlagManager.ApGoalToken;
+            if (string.Equals(goal, "1", StringComparison.Ordinal))
+                EvaluateShadeSliverVictory(forceResend: true);
+            else if (string.Equals(goal, "0", StringComparison.Ordinal))
+                EvaluateBossKillVictory(WorldFlagManager.ApTargetBossToken, forceResend: true);
         }
 
         private static readonly Dictionary<string, string> _bossVictoryNames =
@@ -400,7 +444,7 @@ namespace ChronoArkAP.Bridge
             }
         }
 
-        internal static void EvaluateBossKillVictory(string token)
+        internal static void EvaluateBossKillVictory(string token, bool forceResend = false)
         {
             try
             {
@@ -411,7 +455,7 @@ namespace ChronoArkAP.Bridge
                 int count = SaveStore.GetBossKillCount(token);
                 if (count < required) return;
                 Plugin.Log($"boss kill goal reached ({count} / {required}); requesting victory check");
-                EnqueueByName(victoryName, "victory");
+                EnqueueByName(victoryName, "victory", forceResend);
             }
             catch (Exception ex)
             {

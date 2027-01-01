@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
+using Archipelago.MultiClient.Net.Packets;
 using ChronoArkAP.Bridge;
 using Newtonsoft.Json.Linq;
 
@@ -505,11 +506,11 @@ namespace ChronoArkAP.AP
 
             try
             {
-                ItemBridge.EvaluateShadeSliverVictory();
+                ItemBridge.ReevaluateGoalOnConnect();
             }
             catch (Exception ex)
             {
-                Plugin.Log($"[shade sliver] connect-time victory evaluation failed: {ex.Message}");
+                Plugin.Log($"[goal] connect-time goal re-evaluation failed: {ex.Message}");
             }
         }
 
@@ -619,6 +620,22 @@ namespace ChronoArkAP.AP
                 Plugin.Log($"received {items.Count} item(s), batch index {batchIndex}");
                 try { OnItems?.Invoke(new ReceivedItemsMessage { Index = batchIndex, Items = items, Senders = senders }); }
                 catch (Exception ex) { Plugin.Log($"OnItems listener failed: {ex.Message}"); }
+            }
+        }
+
+        // sends [{"cmd":"StatusUpdate","status":30}] so the server marks the slot's goal as reached
+        public void SendGoalAchieved()
+        {
+            var session = _session;
+            if (session == null || !session.Socket.Connected) return;
+            try
+            {
+                session.Socket.SendPacket(new StatusUpdatePacket { Status = ArchipelagoClientState.ClientGoal });
+                Plugin.Log("goal achieved: sent StatusUpdate CLIENT_GOAL");
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log($"goal status send failed: {ex.Message}");
             }
         }
 

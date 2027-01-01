@@ -185,9 +185,9 @@ namespace ChronoArkAP.Bridge
                 if (maxX < 0f || minX > screenW || maxY < 0f || minY > screenH)
                     return fallback;
 
-                float barCenterY = screenH - (minY + maxY) * 0.5f;
-                float y = Mathf.Clamp(barCenterY - buttonH * 0.5f, 4f, screenH - buttonH - 4f);
-                float x = Mathf.Clamp(maxX + 10f, 4f, screenW - buttonW - 4f);
+                // left-aligned with the inventory grid, 6px below its bottom edge
+                float x = Mathf.Clamp(minX, 4f, screenW - buttonW - 4f);
+                float y = Mathf.Clamp((screenH - minY) + 6f, 4f, screenH - buttonH - 4f);
                 return new Rect(x, y, buttonW, buttonH);
             }
             catch
@@ -382,24 +382,20 @@ namespace ChronoArkAP.Bridge
 
             float screenW = Screen.width;
             float screenH = Screen.height;
-            float w = Mathf.Min(780f, screenW - 24f);
-            float h = Mathf.Min(640f, screenH - 24f);
-            if (w < 200f) w = screenW;
-            if (h < 200f) h = screenH;
+
+            Rect toggle = ToggleRect();
+            // open the drawer just under the toggle; never let it clip off-screen (720p, steam deck)
+            float winY = toggle.yMax + 8f;
+            float w = Mathf.Min(340f, screenW - 16f);
+            float h = Mathf.Clamp(640f, 160f, Mathf.Max(160f, screenH - winY - 8f));
+            float x = Mathf.Clamp(toggle.x, 8f, Mathf.Max(8f, screenW - w - 8f));
+            winY = Mathf.Clamp(winY, 8f, Mathf.Max(8f, screenH - h - 8f));
 
             _bgRect.anchorMin = new Vector2(0f, 1f);
             _bgRect.anchorMax = new Vector2(0f, 1f);
             _bgRect.pivot = new Vector2(0f, 1f);
             _bgRect.sizeDelta = new Vector2(w, h);
-            _bgRect.anchoredPosition = Vector2.zero;
-
-            Rect toggle = ToggleRect();
-            float x = Mathf.Clamp(toggle.x, 8f, Mathf.Max(8f, screenW - w - 8f));
-            float yTop = toggle.yMax + 8f;
-            if (yTop + h > screenH - 8f)
-                yTop = Mathf.Max(8f, screenH - h - 8f);
-
-            _bgRect.anchoredPosition = new Vector2(x, -yTop);
+            _bgRect.anchoredPosition = new Vector2(x, -winY);
         }
 
         private void UpdateHeader()

@@ -98,6 +98,7 @@ namespace ChronoArkAP.Bridge
 
                 int total = ParseIntOrZero(TokenText(slotData, "shade_sliver_total"));
                 int required = ParseIntOrZero(TokenText(slotData, "shade_sliver_required"));
+                if (required < 1) required = 1;
                 SaveStore.ConfigureShadeSliverGoal(total, required);
 
                 int bossKills = ParseIntOrZero(TokenText(slotData, "boss_kills_required"));
