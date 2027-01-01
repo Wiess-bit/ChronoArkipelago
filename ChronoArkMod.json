@@ -1,0 +1,39 @@
+{
+    "id": "ChronoArkAP",
+    "Title": "Chrono Arkipelago",
+    "Author": "Wiess",
+    "Version": "0.1.0",
+    "Cover": "Cover.png",
+    "Description": "Archipelago multiworld randomizer for Chrono Ark: item/relic shuffle with investigators as findable AP items.",
+    "assemblies": ["Assemblies/ChronoArkAP.dll", "Assemblies/0Harmony.dll", "Assemblies/Archipelago.MultiClient.Net.dll", "Assemblies/websocket-sharp.dll"],
+    "ModSettingEntries": [
+        {
+            "SettingType": "InputFieldSetting",
+            "SettingKey": "ap_host",
+            "DisplayName": "Server Host",
+            "Description": "Archipelago server address (hostname or IP only, no port). Plain ws:// is used for localhost; any other host uses TLS. Prefix with wss:// to force TLS, ws:// to force plaintext. Default: localhost",
+            "InitValue": "localhost"
+        },
+        {
+            "SettingType": "InputFieldSetting_Int",
+            "SettingKey": "ap_port",
+            "DisplayName": "Server Port",
+            "Description": "Archipelago server port (default 38281).",
+            "InitValue": 38281
+        },
+        {
+            "SettingType": "InputFieldSetting",
+            "SettingKey": "ap_slot",
+            "DisplayName": "Slot Name",
+            "Description": "Your slot / player name on the multiworld. Must match the slot name on the server.",
+            "InitValue": "test1"
+        },
+        {
+            "SettingType": "InputFieldSetting",
+            "SettingKey": "ap_password",
+            "DisplayName": "Server Password",
+            "Description": "Password for the multiworld room. Shown as plain text; leave empty for open servers.",
+            "InitValue": ""
+        }
+    ]
+}

@@ -1,0 +1,13 @@
+{
+ "AP_Prog_Scroll": {
+  "_gdeSchema": "Item_Scroll",
+  "_gdeType_name": "String",
+  "name": "Progressive Item",
+  "_gdeType_Description": "String",
+  "Description": "A progression item belonging to another world.",
+  "_gdeType_Lock": "Bool",
+  "Lock": false,
+  "SubClassName": "",
+  "NoDrop": true
+ }
+}

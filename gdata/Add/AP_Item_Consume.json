@@ -1,0 +1,33 @@
+{
+ "AP_Item_Consume": {
+  "_gdeSchema": "Item_Consume",
+  "_gdeType_name": "String",
+  "name": "Multi-World Item",
+  "_gdeType_Description": "String",
+  "Description": "An item belonging to another world.",
+  "_gdeType_image": "Sprite",
+  "image": "archipelago.png",
+  "_gdeType_active_field": "Bool",
+  "active_field": false,
+  "_gdeType_active_battle": "Bool",
+  "active_battle": false,
+  "_gdeType_FieldUse": "String",
+  "FieldUse": "",
+  "_gdeType_Stack": "Int",
+  "Stack": 1,
+  "_gdeType_Price": "Int",
+  "Price": 0,
+  "_gdeType_Lock": "Bool",
+  "Lock": false,
+  "_gdeType_Off": "Bool",
+  "_gdeIsList_Off": 0,
+  "Off": false,
+  "Target": "ally",
+  "_gdeType_Target": "s_targettype",
+  "BattleUse": "S_Herb",
+  "_gdeType_BattleUse": "Skill",
+  "itemClass": "Common",
+  "_gdeType_itemClass": "ItemClass",
+  "NoDrop": true
+ }
+}

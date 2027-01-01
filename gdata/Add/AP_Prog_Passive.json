@@ -1,0 +1,29 @@
+{
+ "AP_Prog_Passive": {
+  "_gdeSchema": "Item_Passive",
+  "_gdeType_name": "String",
+  "name": "Progressive Item",
+  "_gdeType_Description": "String",
+  "Description": "A progression item belonging to another world.",
+  "_gdeType_image": "Sprite",
+  "image": "Progression.png",
+  "_gdeType_Lock": "Bool",
+  "Lock": false,
+  "_gdeType_SpecialUnlock": "Bool",
+  "SpecialUnlock": false,
+  "_gdeType_Unchangeable": "Bool",
+  "Unchangeable": false,
+  "_gdeType_NoDrop": "Bool",
+  "NoDrop": true,
+  "_gdeType_Off": "Bool",
+  "Off": false,
+  "_gdeType_LastAreaNoDrop": "Bool",
+  "LastAreaNoDrop": false,
+  "_gdeType_LastBattleNoDrop": "Bool",
+  "LastBattleNoDrop": false,
+  "_gdeType_TimeMoneyPrice": "Int",
+  "TimeMoneyPrice": 0,
+  "_gdeType_passive_script": "String",
+  "passive_script": ""
+ }
+}

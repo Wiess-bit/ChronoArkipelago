@@ -1,0 +1,22 @@
+{
+ "AP_Prog_Misc": {
+  "_gdeSchema": "Item_Misc",
+  "_gdeType_name": "String",
+  "name": "Progressive Item",
+  "_gdeType_Description": "String",
+  "Description": "A progression item belonging to another world.",
+  "_gdeType_image": "Sprite",
+  "image": "Progression.png",
+  "_gdeType_stack": "Bool",
+  "stack": false,
+  "_gdeType_outinventory": "Bool",
+  "outinventory": false,
+  "_gdeType_MaxStack": "Int",
+  "MaxStack": 1,
+  "_gdeType_Price": "Int",
+  "Price": 0,
+  "Itemclass": "Common",
+  "_gdeType_Itemclass": "ItemClass",
+  "NoDrop": true
+ }
+}

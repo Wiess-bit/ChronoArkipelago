@@ -1,0 +1,13 @@
+{
+ "AP_Item_Scroll": {
+  "_gdeSchema": "Item_Scroll",
+  "_gdeType_name": "String",
+  "name": "Multi-World Item",
+  "_gdeType_Description": "String",
+  "Description": "An item belonging to another world.",
+  "_gdeType_Lock": "Bool",
+  "Lock": false,
+  "SubClassName": "",
+  "NoDrop": true
+ }
+}
