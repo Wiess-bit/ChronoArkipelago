@@ -221,7 +221,15 @@ namespace ChronoArkAP.Bridge
             }
 
             if (checks != null)
-                _connection?.SendLocationChecks(checks);
+            {
+                var conn = _connection;
+                bool sent = conn != null && conn.IsConnected && conn.SendLocationChecks(checks);
+                if (!sent)
+                {
+                    lock (_lock) foreach (int id in checks) _pendingChecks.Enqueue(id);
+                    Plugin.Log($"pump: {checks.Count} location check(s) not sent (disconnected); re-queued");
+                }
+            }
 
             FlushGoalStatus();
 

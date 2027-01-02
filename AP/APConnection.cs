@@ -639,20 +639,22 @@ namespace ChronoArkAP.AP
             }
         }
 
-        public void SendLocationChecks(IList<int> locationIds)
+        public bool SendLocationChecks(IList<int> locationIds)
         {
-            if (locationIds == null || locationIds.Count == 0) return;
+            if (locationIds == null || locationIds.Count == 0) return true;
             var session = _session;
-            if (session == null || !session.Socket.Connected) return;
+            if (session == null || !session.Socket.Connected) return false;
             var ids = new long[locationIds.Count];
             for (int i = 0; i < locationIds.Count; i++) ids[i] = locationIds[i];
             try
             {
                 session.Locations.CompleteLocationChecks(ids);
+                return true;
             }
             catch (Exception ex)
             {
                 Plugin.Log($"location check send failed: {ex}");
+                return false;
             }
         }
 

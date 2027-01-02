@@ -232,7 +232,7 @@ namespace ChronoArkAP.Bridge
             headerRect.anchorMin = new Vector2(0f, 1f);
             headerRect.anchorMax = new Vector2(1f, 1f);
             headerRect.pivot = new Vector2(0.5f, 1f);
-            headerRect.offsetMin = new Vector2(12f, -56f);
+            headerRect.offsetMin = new Vector2(12f, -72f);
             headerRect.offsetMax = new Vector2(-64f, -8f);
 
             RectTransform closeRect = UIBuilder.CreateRect(bgRect, "CloseButton");
@@ -268,15 +268,15 @@ namespace ChronoArkAP.Bridge
             tabBarRect.anchorMin = new Vector2(0f, 1f);
             tabBarRect.anchorMax = new Vector2(1f, 1f);
             tabBarRect.pivot = new Vector2(0.5f, 1f);
-            tabBarRect.offsetMin = new Vector2(0f, -100f);
-            tabBarRect.offsetMax = new Vector2(0f, -56f);
+            tabBarRect.offsetMin = new Vector2(0f, -116f);
+            tabBarRect.offsetMax = new Vector2(0f, -72f);
 
             RectTransform sepRect = UIBuilder.CreateRect(bgRect, "HeaderSeparator");
             sepRect.anchorMin = new Vector2(0f, 1f);
             sepRect.anchorMax = new Vector2(1f, 1f);
             sepRect.pivot = new Vector2(0.5f, 1f);
-            sepRect.offsetMin = new Vector2(8f, -57f);
-            sepRect.offsetMax = new Vector2(-8f, -56f);
+            sepRect.offsetMin = new Vector2(8f, -73f);
+            sepRect.offsetMax = new Vector2(-8f, -72f);
             var sepImg = sepRect.gameObject.AddComponent<Image>();
             sepImg.color = new Color(0.38f, 0.42f, 0.54f, 0.9f);
             sepImg.raycastTarget = false;
@@ -286,7 +286,7 @@ namespace ChronoArkAP.Bridge
             contentRect.anchorMax = new Vector2(1f, 1f);
             contentRect.pivot = new Vector2(0.5f, 0.5f);
             contentRect.offsetMin = new Vector2(6f, 6f);
-            contentRect.offsetMax = new Vector2(-6f, -104f);
+            contentRect.offsetMax = new Vector2(-6f, -120f);
 
             _tabs.Clear();
             _tabs.Add(new APDrawerStorageTab(DrawerStorageCategory.Relics));
@@ -302,7 +302,9 @@ namespace ChronoArkAP.Bridge
             {
                 int index = i;
                 Button button = UIBuilder.CreateButton(tabBarRect, $"Tab_{i}", _tabs[i].Title, 14, () => SwitchTab(index));
-                UIBuilder.AddLayoutElement(button.gameObject, 104f, 38f);
+                UIBuilder.AddLayoutElement(button.gameObject, 120f, 38f);
+                // tab titles must never wrap mid-word ("Consu-mables")
+                button.GetComponentInChildren<Text>().horizontalOverflow = HorizontalWrapMode.Overflow;
                 _tabButtons.Add(button);
                 _tabs[i].EnsureRoot(contentRect);
                 _tabs[i].SetActive(false);
@@ -386,8 +388,9 @@ namespace ChronoArkAP.Bridge
             Rect toggle = ToggleRect();
             // open the drawer just under the toggle; never let it clip off-screen (720p, steam deck)
             float winY = toggle.yMax + 8f;
-            float w = Mathf.Min(340f, screenW - 16f);
-            float h = Mathf.Clamp(640f, 160f, Mathf.Max(160f, screenH - winY - 8f));
+            float w = Mathf.Min(780f, screenW - 16f);
+            // top-anchored: +18px of height only moves the bottom edge, giving the last slot row breathing room
+            float h = Mathf.Clamp(658f, 160f, Mathf.Max(160f, screenH - winY - 8f));
             float x = Mathf.Clamp(toggle.x, 8f, Mathf.Max(8f, screenW - w - 8f));
             winY = Mathf.Clamp(winY, 8f, Mathf.Max(8f, screenH - h - 8f));
 

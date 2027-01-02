@@ -302,14 +302,14 @@ namespace ChronoArkAP.Bridge
             return true;
         }
 
-        private static void AddNewItemBasePostfix(ItemBase Item, bool __result)
+        private static void AddNewItemBasePostfix(InventoryManager __instance, ItemBase Item, bool __result)
         {
-            if (__result && Item != null) _knownRunItems.Add(Item);
+            if (__result && Item != null && IsPartyChokeTarget(__instance)) _knownRunItems.Add(Item);
         }
 
-        private static void AddNewItemIntPostfix(ItemBase Item, bool __result)
+        private static void AddNewItemIntPostfix(InventoryManager __instance, ItemBase Item, bool __result)
         {
-            if (__result && Item != null) _knownRunItems.Add(Item);
+            if (__result && Item != null && IsPartyChokeTarget(__instance)) _knownRunItems.Add(Item);
         }
 
         private static void AddNewItemDepthFinalizer()
@@ -317,9 +317,26 @@ namespace ChronoArkAP.Bridge
             if (_addNewItemDepth > 0) _addNewItemDepth--;
         }
 
-        private static void DelItemBasePrefix(ItemBase Item)
+        // shop shelf inventories also delete/reroll through DelItem; only party-side deletions
+        // should mark an ItemBase as owned, or PartyAlreadyOwnsItem silently swallows future checks
+        private static bool IsPartySideInventory(InventoryManager instance)
         {
-            if (Item != null) _knownRunItems.Add(Item);
+            if (instance == null) return false;
+            if (ReferenceEquals(instance, PartyInventory.InvenM)) return true;
+            try
+            {
+                var equips = PlayData.CharEquips;
+                if (equips != null)
+                    foreach (var ci in equips)
+                        if (ReferenceEquals(ci, instance)) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        private static void DelItemBasePrefix(InventoryManager __instance, ItemBase Item)
+        {
+            if (Item != null && IsPartySideInventory(__instance)) _knownRunItems.Add(Item);
         }
 
         private static void DelItemIndexPrefix(InventoryManager __instance, [HarmonyArgument(0)] int index)
@@ -327,7 +344,7 @@ namespace ChronoArkAP.Bridge
             try
             {
                 var items = __instance?.InventoryItems;
-                if (items != null && index >= 0 && index < items.Count && items[index] != null)
+                if (items != null && IsPartySideInventory(__instance) && index >= 0 && index < items.Count && items[index] != null)
                     _knownRunItems.Add(items[index]);
             }
             catch { }
